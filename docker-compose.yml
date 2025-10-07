@@ -1,0 +1,30 @@
+﻿version: "3.9"
+services:
+  app:
+    build: ./app
+    container_name: pfo2_app
+    ports:
+      - "8080:80"
+    environment:
+      - DB_HOST=db
+      - DB_NAME=clinicadb
+      - DB_USER=appuser
+      - DB_PASSWORD=apppass
+    depends_on:
+      - db
+  db:
+    image: mysql:8.0
+    container_name: pfo2_db
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpass
+      - MYSQL_DATABASE=clinicadb
+      - MYSQL_USER=appuser
+      - MYSQL_PASSWORD=apppass
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "3306:3306"
+networks:
+  default:
+    name: pfo2_net
